@@ -15,15 +15,17 @@ from pdf2md.utils import clean_markdown, front_matter, is_url, slugify, unique_p
 logger = logging.getLogger(__name__)
 
 
-def convert(source: str | Path, output_dir: str | Path) -> ConversionResult:
+def convert(source: str | Path, output_dir: str | Path, *, math: bool = False) -> ConversionResult:
     """Convert one file path or URL into a ``.md`` file inside ``output_dir``.
+
+    ``math=True`` uses Docling for PDFs so equations are exported as LaTeX.
 
     Never raises for conversion problems: failures are reported in the result.
     """
     src = str(source)
     out = Path(output_dir)
     try:
-        doc = url_to_markdown(src) if is_url(src) else file_to_markdown(Path(src))
+        doc = url_to_markdown(src, math=math) if is_url(src) else file_to_markdown(Path(src), math=math)
         stem_source = urlparse(doc.title).path if is_url(doc.title) else doc.title
         out.mkdir(parents=True, exist_ok=True)
         target = unique_path(out, slugify(stem_source))
@@ -44,10 +46,11 @@ def convert_many(
     output_dir: str | Path,
     *,
     archive: bool = True,
+    math: bool = False,
 ) -> BatchResult:
     """Convert every source and (optionally) bundle the results in ``<output_dir>.zip``."""
     out = Path(output_dir)
-    batch = BatchResult(results=[convert(s, out) for s in sources])
+    batch = BatchResult(results=[convert(s, out, math=math) for s in sources])
     if archive and batch.succeeded:
         zip_path = out.with_suffix(".zip")
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:

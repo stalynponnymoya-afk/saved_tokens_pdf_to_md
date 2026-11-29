@@ -53,8 +53,12 @@ def convert_uploads(
     upload: UploadFn | None = None,
     download: DownloadFn | None = None,
     preview: bool = True,
+    math: bool = False,
 ) -> BatchResult | None:
-    """Ask for one or more files, convert them and trigger the browser download once."""
+    """Ask for one or more files, convert them and trigger the browser download once.
+
+    ``math=True`` converts PDFs with Docling so equations come out as LaTeX.
+    """
     if upload is None or download is None:
         files = _colab_files()
         upload = upload or files.upload
@@ -64,7 +68,7 @@ def convert_uploads(
     if not uploaded:
         print("No file uploaded.")
         return None
-    batch = convert_many(list(uploaded), _run_dir(Path(output_root)))
+    batch = convert_many(list(uploaded), _run_dir(Path(output_root)), math=math)
     return _report_and_download(batch, download, preview)
 
 
@@ -75,11 +79,12 @@ def interactive(
     upload: UploadFn | None = None,
     download: DownloadFn | None = None,
     ask: AskFn = input,
+    math: bool = False,
 ) -> list[BatchResult]:
     """Upload -> convert -> download loop. Answer ``y`` to convert another file."""
     rounds: list[BatchResult] = []
     while True:
-        batch = convert_uploads(output_root, upload=upload, download=download)
+        batch = convert_uploads(output_root, upload=upload, download=download, math=math)
         if batch is not None:
             rounds.append(batch)
         if not ask_again or ask("\nConvert another file? (y/n): ").strip().lower() not in YES:
@@ -92,11 +97,14 @@ def convert_urls(
     output_root: str | Path = "conversions",
     *,
     download: DownloadFn | None = None,
+    math: bool = False,
 ) -> BatchResult:
     """Convert web articles / PDF links and download the result."""
     if isinstance(urls, str):
         urls = urls.replace(",", " ").split()
     if download is None:
         download = _colab_files().download
-    batch = convert_many([u.strip() for u in urls if u.strip()], _run_dir(Path(output_root), "url_"))
+    batch = convert_many(
+        [u.strip() for u in urls if u.strip()], _run_dir(Path(output_root), "url_"), math=math
+    )
     return _report_and_download(batch, download, preview=False)

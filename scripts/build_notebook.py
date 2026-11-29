@@ -39,27 +39,36 @@ Convert **PDFs**, **web articles** and **Office documents** to clean Markdown, t
    Answer `y` to convert another one, or re-run the cell whenever you want.
 3. **Cell 3** (optional) converts from URLs.
 
+**Papers with equations?** Tick `MATH_SUPPORT` in cell 1 and `MATH_MODE` in cell 2:
+formulas are exported as LaTeX (`$$\\frac{{a}}{{b}}$$`). This is slower, so for speed enable a GPU
+under *Runtime → Change runtime type*. The first run downloads about 1 GB of models.
+
 [Project on GitHub](https://github.com/{REPO})
 """),
     code(f"""
 #@title 1. Install (run once)
-!pip install -q "pdf2md-pipeline @ git+https://github.com/{REPO}"
+MATH_SUPPORT = False  #@param {{type:"boolean"}}
+
+package = "pdf2md-pipeline[math]" if MATH_SUPPORT else "pdf2md-pipeline"
+!pip install -q "{{package}} @ git+https://github.com/{REPO}"
 import pdf2md
 print("pdf2md", pdf2md.__version__, "ready ✅")
 """),
     code("""
 #@title 2. 📤 Upload → convert → download  (re-run as many times as you like)
 ASK_FOR_ANOTHER = True  #@param {type:"boolean"}
+MATH_MODE = False  #@param {type:"boolean"}
 
 from pdf2md.colab import interactive
-interactive(ask_again=ASK_FOR_ANOTHER)
+interactive(ask_again=ASK_FOR_ANOTHER, math=MATH_MODE)
 """),
     code("""
 #@title 3. (Optional) Convert from URLs — articles or PDF links, separated by spaces or commas
 URLS = "https://arxiv.org/pdf/1706.03762"  #@param {type:"string"}
+MATH_MODE = False  #@param {type:"boolean"}
 
 from pdf2md.colab import convert_urls
-convert_urls(URLS)
+convert_urls(URLS, math=MATH_MODE)
 """),
     md("""
 ### Notes

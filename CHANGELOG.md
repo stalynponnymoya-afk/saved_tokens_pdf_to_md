@@ -3,6 +3,17 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-11-29
+
+### Added
+- **Math mode** (`--math`, `math=True`, and `MATH_MODE` in Colab): PDFs are converted with Docling and its
+  CodeFormula model, so display equations are exported as LaTeX `$$…$$` blocks.
+- Optional `[math]` extra (`pip install "pdf2md-pipeline[math]"`), with a clear install hint when it is missing.
+- End-to-end tests for math mode (`pytest -m math`) and a dedicated CI job with a Hugging Face model cache.
+
+### Changed
+- README: research-impact section, math-mode benchmark and an updated limitations table.
+
 ## [1.0.0] - 2026-11-29
 
 ### Added

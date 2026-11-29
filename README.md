@@ -20,6 +20,7 @@ Run it in one click on Google Colab, from the command line, or as a Python libra
 
 - **PDF → Markdown** that keeps the structure: headings, **bold**, lists and ruled tables become real Markdown tables.
 - **Web article → Markdown**: extracts only the article body and drops menus, footers and ads.
+- **Math mode (`--math`)**: equations in scientific papers are exported as **LaTeX** (`$$\frac{1}{N}\sum_i …$$`), so they render in Obsidian, Jupyter, GitHub and any MathJax/KaTeX viewer.
 - **Office files** (DOCX, PPTX, XLSX) and local HTML are supported too.
 - **Upload → convert → download loop in Colab**: convert as many files as you want without re-running the setup.
 - **Batch mode**: one `.md` per source, bundled in a ZIP, and a bad input never stops the batch.
@@ -53,6 +54,8 @@ PDFs are made to be printed, not to be worked with. Researchers, students and an
 2. Run **cell 1** once to install.
 3. Run **cell 2**. Click **Choose files**, pick your PDF, and the `.md` downloads automatically.
    Answer `y` to convert another file, or re-run the cell whenever you want.
+4. **Papers with equations?** Tick `MATH_SUPPORT` in cell 1 and `MATH_MODE` in cell 2.
+   For speed, enable a GPU first under *Runtime → Change runtime type*.
 
 | Uploaded | You download |
 |---|---|
@@ -79,6 +82,7 @@ pdf2md report.pdf slides.pptx https://example.com/some-article -o output/
 
 | Flag | Description |
 |---|---|
+| `--math` | Formula-aware PDF mode: equations become LaTeX ([details](#-math-mode-equations--latex)) |
 | `-o, --output DIR` | Output directory (default `markdown_output`) |
 | `--no-zip` | Do not create `DIR.zip` |
 | `-q, --quiet` | Print errors only |
@@ -96,7 +100,40 @@ print(result.ok, result.output, result.warnings)
 
 batch = convert_many(["a.pdf", "https://example.com/post"], "out/")
 print(len(batch.succeeded), batch.archive)  # out.zip
+
+paper = convert("paper.pdf", "out/", math=True)  # equations -> LaTeX
 ```
+
+## ∑ Math mode: equations → LaTeX
+
+By default PDFs go through **pymupdf4llm**, which is fast and needs no models, but it cannot read equations typeset in LaTeX fonts.
+`--math` switches PDFs to **[Docling](https://pypi.org/project/docling/)** with its *CodeFormula* model, which recognises each display equation and writes it as LaTeX.
+
+```bash
+pip install "pdf2md-pipeline[math] @ git+https://github.com/stalynponnymoya-afk/pdf-to-markdown"
+```
+
+```bash
+pdf2md --math paper.pdf -o output/
+```
+
+Here is the same equation from a test paper converted both ways:
+
+| | Output |
+|---|---|
+| **Original** | ℒ(θ) = 1/N ∑ᵢ₌₁ᴺ (yᵢ − f_θ(xᵢ))² + λ‖θ‖₂² |
+| Default mode (pymupdf4llm) | `L(µ) = N 1 X(yi ¡ fµ(xi)) 2 + ¸kµk 2 2 (1)` ❌ |
+| **`--math` (Docling)** | `$$\mathcal { L } ( \theta ) = \frac { 1 } { N } \sum _ { i = 1 } ^ { N } ( y _ { i } - f _ { \theta } ( x _ { i } ) ) ^ { 2 } + \lambda \| \theta \| _ { 2 } ^ { 2 }$$` ✅ |
+
+| | Default | `--math` |
+|---|---|---|
+| Display equations | ❌ garbled | ✅ LaTeX `$$…$$` |
+| Speed (measured on CPU) | < 1 s per document | ~10–12 s per page (much faster on a GPU, which is used automatically) |
+| First run | nothing to download | downloads ~1 GB of models from Hugging Face |
+| Extra install | — | `[math]` extra (Docling + PyTorch, which is already on Colab) |
+
+**Use `--math` for papers, theses and textbooks with equations, and keep the default for everything else.**
+`--math` only changes how PDFs are converted: HTML and Office files are handled the same way in both modes.
 
 ## 🧠 How it works
 
@@ -104,9 +141,10 @@ print(len(batch.succeeded), batch.archive)  # out.zip
 flowchart LR
     A[Source] --> B{Type?}
     B -- ".pdf / PDF URL" --> C[pymupdf4llm]
+    B -- "PDF + --math" --> M[Docling + CodeFormula]
     B -- ".html / web page" --> D[trafilatura]
     B -- ".docx .pptx .xlsx" --> E[markitdown]
-    C & D & E --> F[Clean up + YAML front matter]
+    C & M & D & E --> F[Clean up + YAML front matter]
     F --> G[".md files"] --> H[ZIP / browser download]
 ```
 
@@ -120,6 +158,7 @@ Each engine was chosen after a feasibility study. It compared the engines' offic
 |---|---|---|---|
 | [pymupdf4llm](https://pypi.org/project/pymupdf4llm/) | PDF | ✅ Kept headings, bold, lists and ruled tables | AGPL-3.0 |
 | [trafilatura](https://pypi.org/project/trafilatura/) | HTML | ✅ Main content only, menus and footers removed | Apache-2.0 |
+| [docling](https://pypi.org/project/docling/) | PDF with `--math` | ✅ Exact LaTeX for every display equation in a paper-like test PDF | MIT |
 | [markitdown](https://pypi.org/project/markitdown/) | Office | ✅ DOCX/PPTX/XLSX. ❌ Lost all structure on PDFs, so it is not used for them | MIT |
 
 ## 📦 Output format
@@ -143,7 +182,7 @@ converted: 2026-11-29
 
 | Case | Behaviour | Workaround |
 |---|---|---|
-| **Math formulas** | Simple inline math written with Unicode symbols is kept, but subscripts are flattened (`x ∈ ℝⁿ`, `yi`). Display equations typeset with LaTeX fonts come out garbled. **No LaTeX is produced.** | For math-heavy papers, use a formula-aware engine such as [Docling](https://pypi.org/project/docling/) or [Marker](https://pypi.org/project/marker-pdf/), or the arXiv HTML/LaTeX source |
+| **Math formulas** | In default mode equations come out garbled. Even with `--math`, *inline* math inside a sentence stays plain text and subscripts are flattened (`yi`), and equation numbers such as `(1)` are dropped | Use `--math` for papers. For a perfect result on arXiv, download the LaTeX source |
 | Scanned (image-only) PDFs | Converted with a ⚠ *needs OCR* warning | `pip install rapidocr_onnxruntime`; pymupdf4llm uses it when it is installed |
 | Tables without ruling lines | Exported as plain text | — |
 | Pages behind a login or rendered by JavaScript | May fail or come out empty | Save the page as PDF/HTML and upload it |
@@ -164,6 +203,12 @@ make check   # ruff + mypy --strict + pytest with coverage
 ```
 
 The test suite generates its PDFs, HTML and DOCX fixtures on the fly and serves them from a local HTTP server, so it needs no binary files and no internet access.
+
+The Docling end-to-end tests are opt-in because they download about 1 GB of models:
+
+```bash
+pip install -e ".[dev,math]" matplotlib && pytest -m math
+```
 
 ```text
 src/pdf2md/

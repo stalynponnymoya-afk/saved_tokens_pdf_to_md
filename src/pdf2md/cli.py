@@ -20,6 +20,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "-o", "--output", default="markdown_output", help="output directory (default: %(default)s)"
     )
+    parser.add_argument(
+        "--math",
+        action="store_true",
+        help='formula-aware PDF mode: equations become LaTeX (needs: pip install "pdf2md-pipeline[math]")',
+    )
     parser.add_argument("--no-zip", action="store_true", help="do not create a ZIP archive")
     parser.add_argument("-q", "--quiet", action="store_true", help="only print errors")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -30,7 +35,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     logging.basicConfig(level=logging.ERROR if args.quiet else logging.WARNING, format="⚠ %(message)s")
 
-    batch = convert_many(args.sources, args.output, archive=not args.no_zip)
+    batch = convert_many(args.sources, args.output, archive=not args.no_zip, math=args.math)
     for r in batch.results:
         if r.ok and not args.quiet:
             print(f"✅ {r.source} -> {r.output}  [{r.converter}]")
