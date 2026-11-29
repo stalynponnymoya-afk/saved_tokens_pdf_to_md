@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pdf2md-pipeline"
-version = "1.1.0"
+version = "1.1.1"
 description = "Convert PDFs, web articles and Office documents to clean, LLM-ready Markdown — from the CLI, Python or Google Colab."
 readme = "README.md"
 license = "AGPL-3.0-or-later"
@@ -28,6 +28,9 @@ dependencies = [
   "pymupdf4llm>=0.2",
   "trafilatura>=2.0",
   "markitdown[docx,pptx,xlsx]>=0.1.2",
+  # lxml 6.2.0 breaks DOCX reading in markitdown/mammoth ("Could not find the body element").
+  # Dependabot proposes newer releases; CI (test_office_docx) validates them before the cap is lifted.
+  "lxml<6.2",
   "requests>=2.31",
 ]
 

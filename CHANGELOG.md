@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-11-29
+
+### Fixed
+- DOCX conversion failed on fresh installs because lxml 6.2.0 breaks markitdown's DOCX reader.
+  The dependency is now capped at `lxml<6.2`.
+- The CLI crashed with `UnicodeEncodeError` on consoles that cannot print emoji, such as Windows cp1252.
+  Unsupported characters are now replaced.
+
 ## [1.1.0] - 2026-11-29
 
 ### Added

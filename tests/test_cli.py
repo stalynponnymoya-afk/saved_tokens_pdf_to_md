@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -43,6 +44,20 @@ def test_cli_fresh_process_prints_no_parser_noise(datasheet_pdf: Path, tmp_path:
         [sys.executable, "-m", "pdf2md.cli", str(datasheet_pdf), "-o", str(tmp_path / "out")],
         capture_output=True,
         text=True,
-        check=True,
+        encoding="utf-8",
+        check=False,
     )
+    assert proc.returncode == 0, proc.stderr
     assert "Document parser messages" not in proc.stdout + proc.stderr
+
+
+def test_cli_does_not_crash_on_non_utf8_console(datasheet_pdf: Path, tmp_path: Path) -> None:
+    """Windows consoles often use cp1252, which cannot encode the ✅ / ❌ status icons."""
+    proc = subprocess.run(
+        [sys.executable, "-m", "pdf2md.cli", str(datasheet_pdf), "-o", str(tmp_path / "out")],
+        capture_output=True,
+        env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr.decode("cp1252", "replace")
+    assert b"1/1 converted" in proc.stdout
