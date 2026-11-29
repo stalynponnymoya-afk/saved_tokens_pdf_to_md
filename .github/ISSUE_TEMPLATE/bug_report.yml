@@ -1,0 +1,25 @@
+name: 🐛 Bug report
+description: A document was converted incorrectly or the tool crashed
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the command or notebook cell you ran and the full output.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Input type
+      placeholder: "PDF (12 pages, has tables) / URL / DOCX ..."
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Markdown
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "Colab / Python 3.12 on Windows, pdf2md 1.0.0"

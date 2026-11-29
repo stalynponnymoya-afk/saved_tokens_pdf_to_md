@@ -1,0 +1,46 @@
+"""Command-line interface: ``pdf2md FILE_OR_URL [...] -o OUTPUT_DIR``."""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+from collections.abc import Sequence
+
+from pdf2md import __version__
+from pdf2md.pipeline import convert_many
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="pdf2md",
+        description="Convert PDFs, web articles and Office documents to Markdown.",
+    )
+    parser.add_argument("sources", nargs="+", metavar="SOURCE", help="file paths and/or http(s) URLs")
+    parser.add_argument(
+        "-o", "--output", default="markdown_output", help="output directory (default: %(default)s)"
+    )
+    parser.add_argument("--no-zip", action="store_true", help="do not create a ZIP archive")
+    parser.add_argument("-q", "--quiet", action="store_true", help="only print errors")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    logging.basicConfig(level=logging.ERROR if args.quiet else logging.WARNING, format="⚠ %(message)s")
+
+    batch = convert_many(args.sources, args.output, archive=not args.no_zip)
+    for r in batch.results:
+        if r.ok and not args.quiet:
+            print(f"✅ {r.source} -> {r.output}  [{r.converter}]")
+        elif not r.ok:
+            print(f"❌ {r.source}: {r.error}", file=sys.stderr)
+    if not args.quiet:
+        print(f"\n{len(batch.succeeded)}/{len(batch.results)} converted", end="")
+        print(f" · archive: {batch.archive}" if batch.archive else "")
+    return 0 if not batch.failed else 1
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())
