@@ -27,6 +27,24 @@ Run it in one click on Google Colab, from the command line, or as a Python libra
 - **Built-in safeguards**: ASCII-safe file names, no overwrites, a 100 MB download cap, encoding detection, and a warning for scanned PDFs.
 - **Production-grade code**: fully typed (`mypy --strict`), linted with Ruff, ≥90 % test coverage, and CI on Python 3.11–3.13.
 
+## 🎓 Why it matters for research
+
+PDFs are made to be printed, not to be worked with. Researchers, students and analysts spend hours copying text out of papers, reports and datasheets, fixing broken line breaks and retyping tables. **pdf2md turns that reading material into plain text that is structured and that you can edit, search and reuse.**
+
+| Research task | How Markdown helps |
+|---|---|
+| **Literature reviews** | Convert a whole folder of papers in one batch, then search all of them at once with `grep`, VS Code or Obsidian. You no longer open PDFs one by one. |
+| **Note-taking and knowledge bases** | The output drops straight into Obsidian, Notion, Logseq, Zotero notes or Jupyter. You can link, highlight and annotate it like any other note. |
+| **Working with AI / LLMs** | Clean Markdown is far easier for ChatGPT, Claude or a RAG pipeline to read than raw PDF text. Headings give natural chunk boundaries, tables stay tables, and you spend fewer tokens on layout noise. |
+| **Data extraction** | Specification and results tables become real Markdown tables that you can copy into a spreadsheet or parse with pandas, instead of being retyped by hand. |
+| **Traceability and citations** | Every file records its `source` and conversion date in the front matter, so each note can be traced back to its original document. |
+| **Reproducibility** | Markdown is plain text, so you can put your corpus under Git, diff two versions of a report, and share exactly what you analysed. |
+| **Accessibility** | Markdown reflows on any screen, works with screen readers, and is easy to translate or turn into speech, unlike fixed-layout PDFs. |
+| **Equal access** | It is free and open source and runs in the browser through Google Colab. You need no installation, no paid converter and no powerful computer, which matters for students and researchers with limited resources. |
+| **Privacy** | Documents are processed in your own Colab runtime or on your own machine. They are never uploaded to a third-party conversion website. |
+
+> **In short:** less time formatting and copying, more time reading, analysing and writing.
+
 ## 🚀 Quick start
 
 ### Option 1: Google Colab (no install)
@@ -125,6 +143,7 @@ converted: 2026-11-29
 
 | Case | Behaviour | Workaround |
 |---|---|---|
+| **Math formulas** | Simple inline math written with Unicode symbols is kept, but subscripts are flattened (`x ∈ ℝⁿ`, `yi`). Display equations typeset with LaTeX fonts come out garbled. **No LaTeX is produced.** | For math-heavy papers, use a formula-aware engine such as [Docling](https://pypi.org/project/docling/) or [Marker](https://pypi.org/project/marker-pdf/), or the arXiv HTML/LaTeX source |
 | Scanned (image-only) PDFs | Converted with a ⚠ *needs OCR* warning | `pip install rapidocr_onnxruntime`; pymupdf4llm uses it when it is installed |
 | Tables without ruling lines | Exported as plain text | — |
 | Pages behind a login or rendered by JavaScript | May fail or come out empty | Save the page as PDF/HTML and upload it |
