@@ -10,7 +10,7 @@ import json
 import sys
 from pathlib import Path
 
-REPO = "stalynponnymoya-afk/pdf-to-markdown"
+REPO = "stalynponnymoya-afk/saved_tokens_pdf_to_md"
 TARGET = Path(__file__).resolve().parent.parent / "notebooks" / "pdf_to_markdown.ipynb"
 
 

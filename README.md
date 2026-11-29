@@ -5,8 +5,8 @@
 **Convert PDFs, web articles and Office documents into clean, structured, LLM-ready Markdown.**
 Run it in one click on Google Colab, from the command line, or as a Python library.
 
-[![CI](https://github.com/stalynponnymoya-afk/pdf-to-markdown/actions/workflows/ci.yml/badge.svg)](https://github.com/stalynponnymoya-afk/pdf-to-markdown/actions/workflows/ci.yml)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/stalynponnymoya-afk/pdf-to-markdown/blob/main/notebooks/pdf_to_markdown.ipynb)
+[![CI](https://github.com/stalynponnymoya-afk/saved_tokens_pdf_to_md/actions/workflows/ci.yml/badge.svg)](https://github.com/stalynponnymoya-afk/saved_tokens_pdf_to_md/actions/workflows/ci.yml)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/stalynponnymoya-afk/saved_tokens_pdf_to_md/blob/main/notebooks/pdf_to_markdown.ipynb)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-green)](LICENSE)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
@@ -50,7 +50,7 @@ PDFs are made to be printed, not to be worked with. Researchers, students and an
 
 ### Option 1: Google Colab (no install)
 
-1. Click **[Open in Colab](https://colab.research.google.com/github/stalynponnymoya-afk/pdf-to-markdown/blob/main/notebooks/pdf_to_markdown.ipynb)**.
+1. Click **[Open in Colab](https://colab.research.google.com/github/stalynponnymoya-afk/saved_tokens_pdf_to_md/blob/main/notebooks/pdf_to_markdown.ipynb)**.
 2. Run **cell 1** once to install.
 3. Run **cell 2**. Click **Choose files**, pick your PDF, and the `.md` downloads automatically.
    Answer `y` to convert another file, or re-run the cell whenever you want.
@@ -65,7 +65,7 @@ PDFs are made to be printed, not to be worked with. Researchers, students and an
 ### Option 2: Command line
 
 ```bash
-pip install "pdf2md-pipeline @ git+https://github.com/stalynponnymoya-afk/pdf-to-markdown"
+pip install "pdf2md-pipeline @ git+https://github.com/stalynponnymoya-afk/saved_tokens_pdf_to_md"
 ```
 
 ```bash
@@ -110,7 +110,7 @@ By default PDFs go through **pymupdf4llm**, which is fast and needs no models, b
 `--math` switches PDFs to **[Docling](https://pypi.org/project/docling/)** with its *CodeFormula* model, which recognises each display equation and writes it as LaTeX.
 
 ```bash
-pip install "pdf2md-pipeline[math] @ git+https://github.com/stalynponnymoya-afk/pdf-to-markdown"
+pip install "pdf2md-pipeline[math] @ git+https://github.com/stalynponnymoya-afk/saved_tokens_pdf_to_md"
 ```
 
 ```bash
@@ -191,7 +191,7 @@ converted: 2026-11-29
 ## 🛠️ Development
 
 ```bash
-git clone https://github.com/stalynponnymoya-afk/pdf-to-markdown && cd pdf-to-markdown
+git clone https://github.com/stalynponnymoya-afk/saved_tokens_pdf_to_md && cd saved_tokens_pdf_to_md
 ```
 
 ```bash

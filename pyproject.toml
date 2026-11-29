@@ -39,9 +39,9 @@ dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "mypy>=1.11", "types-requests"
 pdf2md = "pdf2md.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/stalynponnymoya-afk/pdf-to-markdown"
-Issues = "https://github.com/stalynponnymoya-afk/pdf-to-markdown/issues"
-Changelog = "https://github.com/stalynponnymoya-afk/pdf-to-markdown/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/stalynponnymoya-afk/saved_tokens_pdf_to_md"
+Issues = "https://github.com/stalynponnymoya-afk/saved_tokens_pdf_to_md/issues"
+Changelog = "https://github.com/stalynponnymoya-afk/saved_tokens_pdf_to_md/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pdf2md"]
