@@ -45,6 +45,7 @@ def test_cli_fresh_process_prints_no_parser_noise(datasheet_pdf: Path, tmp_path:
         capture_output=True,
         text=True,
         encoding="utf-8",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},  # Windows would default to cp1252
         check=False,
     )
     assert proc.returncode == 0, proc.stderr
